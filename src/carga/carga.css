@@ -26,3 +26,8 @@
 .cg-pt span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:#1E3A6E}
 .cg-pb{height:8px;background:#F1F3F5;border-radius:4px;overflow:hidden}
 .cg-pb div{height:100%;width:0;background:#1E3A6E;border-radius:4px;transition:width .2s}
+.cg-fb{height:4px;background:#F1F3F5;border-radius:2px;overflow:hidden;margin-top:5px;max-width:220px}
+.cg-fb div{height:100%;width:0;background:#1E3A6E;border-radius:2px}
+.cg-fb-on div{width:35%;animation:cgMov 1.4s ease-in-out infinite}
+@keyframes cgMov{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+#progP{margin:0 0 12px}

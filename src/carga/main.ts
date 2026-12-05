@@ -34,11 +34,34 @@ async function listar() {
   tb.innerHTML = filas.length ? filas.map((c) =>
     '<tr><td class="n">' + esc(cuandoTxt(c.subido)) + '</td><td class="ar" title="' + esc(c.archivo) + '">' + esc(c.archivo) + '</td>' +
     '<td>' + esc(c.tipo ? NOMBRE_TIPO[c.tipo] || c.tipo : '—') + '</td><td><span class="est ' + esc(c.estado) + '">' + esc(c.estado) + '</span></td>' +
-    '<td title="' + esc(c.mensaje || '') + '">' + esc(resultadoCorto(c)) + '</td></tr>').join('')
+    '<td title="' + esc(c.mensaje || '') + '">' + esc(resultadoCorto(c)) + barraFila(c.estado) + '</td></tr>').join('')
     : '<tr><td colspan="5" class="cg-vacio">Todavía no hay cargas.</td></tr>';
+  avanceLote(filas);
   // mientras algo esté en proceso se revisa seguido; si no, cada medio minuto
   const activo = filas.some((c) => c.estado === 'pendiente' || c.estado === 'procesando');
   reloj = window.setTimeout(listar, activo ? 4000 : 30000);
+}
+
+/** Barrita en la fila: vacía si está en cola, en movimiento si se está procesando. */
+function barraFila(estado: string): string {
+  if (estado === 'pendiente') return '<div class="cg-fb"><div></div></div>';
+  if (estado === 'procesando') return '<div class="cg-fb cg-fb-on"><div></div></div>';
+  return '';
+}
+
+/** Avance del lote: de los archivos que están en cola o procesando (y los ya terminados desde el primero de ellos), cuántos ya terminaron. */
+function avanceLote(filas: Carga[]) {
+  const box = $('progP');
+  const act = filas.filter((c) => c.estado === 'pendiente' || c.estado === 'procesando');
+  if (!act.length) { box.hidden = true; return; }
+  const desde = Math.min(...act.map((c) => c.id));
+  const lote = filas.filter((c) => c.id >= desde);
+  const hechos = lote.filter((c) => c.estado === 'listo' || c.estado === 'error').length;
+  const pc = Math.round((hechos / lote.length) * 100);
+  $('progPTx').textContent = 'Procesando: ' + hechos + ' de ' + lote.length + ' archivos listos';
+  $('progPPc').textContent = pc + ' %';
+  $('progPBar').style.width = pc + '%';
+  box.hidden = false;
 }
 
 async function subir(files: File[]) {
