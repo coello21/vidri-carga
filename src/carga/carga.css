@@ -20,3 +20,9 @@
 .est.procesando{background:#E8EDF6;color:#1E3A6E}
 .est.listo{background:#1E3A6E;color:#fff}
 .est.error{background:#FDECEC;color:#B02A2A}
+.cg-prog{margin-top:10px}
+.cg-pt{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ink-muted,#6D6E70);margin-bottom:4px}
+.cg-pt span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-pt span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:#1E3A6E}
+.cg-pb{height:8px;background:#F1F3F5;border-radius:4px;overflow:hidden}
+.cg-pb div{height:100%;width:0;background:#1E3A6E;border-radius:4px;transition:width .2s}

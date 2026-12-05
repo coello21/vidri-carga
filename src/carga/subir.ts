@@ -33,3 +33,30 @@ export async function huella(data: ArrayBuffer): Promise<string> {
   const h = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** Resultado corto de una carga para la tabla (el mensaje completo queda al pasar el mouse). */
+export interface CargaRes { tipo: string | null; estado: string; mensaje: string | null; resumen?: Record<string, unknown> | null }
+const nf = (n: unknown) => (typeof n === 'number' ? n.toLocaleString('en-US') : String(n ?? ''));
+export function resultadoCorto(c: CargaRes): string {
+  const m = c.mensaje || '', r = (c.resumen || {}) as Record<string, unknown>;
+  if (c.estado === 'pendiente') return 'En cola';
+  if (c.estado === 'procesando') return 'Procesando…';
+  if (c.estado === 'error') {
+    if (/statement timeout/i.test(m)) return 'No se pudo guardar: la base tardó demasiado';
+    const x = m.split(' · ')[0];
+    return x.length > 110 ? x.slice(0, 110) + '…' : x;
+  }
+  let t = '';
+  if (c.tipo === 'pedidos' && r.pedidos != null) t = nf(r.pedidos) + ' pedidos · ' + nf(r.nuevos) + ' nuevos · ' + nf(r.cambios) + ' con cambios';
+  else if (c.tipo === 'egresos' && r.egresos != null) t = nf(r.egresos) + ' documentos · ' + nf(r.con_lpn) + ' con LPN';
+  else if (c.tipo === 'productividad' && r.ordenes != null) {
+    const d = (r.dias || {}) as Record<string, number>;
+    const ds = Object.keys(d).sort().map((k) => k.slice(8, 10) + '/' + k.slice(5, 7) + ': ' + nf(d[k]));
+    t = nf(r.ordenes) + ' órdenes' + (ds.length ? ' (' + ds.join(' · ') + ')' : '');
+  } else if (c.tipo === 'ordenes') {
+    const x = /Cargado: ([\d,]+) líneas nuevas[^(]*(\(([^)]*)\))?/.exec(m);
+    t = x ? x[1] + ' líneas nuevas' + (x[3] ? ' (' + x[3].replace(/, /g, ' · ') + ')' : '') : m.split(' · ')[0];
+  } else t = m.split(' · ')[0];
+  if (/Recorrido sin actualizar/.test(m)) t += ' · Recorrido sin actualizar';
+  return t.length > 140 ? t.slice(0, 140) + '…' : t;
+}

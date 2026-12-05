@@ -22,14 +22,14 @@
 
 <main id="cg">
   <section class="chart full">
-    <div class="cardhead"><div><h3>Subir archivos</h3><p class="cardsub">Los Excel se guardan tal como salen del sistema; el pipeline los limpia y los pasa a los tableros.</p></div></div>
+    <div class="cardhead"><div><h3>Subir archivos</h3></div></div>
     <label class="cg-drop" id="drop" for="fileInput">
       <span class="cg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
       <span class="cg-tx"><b>Arrastra aquí los Excel</b> · Productividad y Pedidos CD, juntos o por separado</span>
       <span class="cg-btn">Elegir archivos</span>
       <input type="file" hidden id="fileInput" accept=".xlsx,.xls" multiple>
     </label>
-    <p class="cg-nota">El pipeline procesa <b>Productividad</b> (rpt_ListaPreparacionAuditoria), <b>Pedidos CD</b> (Document) <b>Órdenes de preparación</b> (Rpt_OrdenesPreparacion), <b>Preparaciones pendientes</b> (rptPreparacionesPendientes) y <b>Egresos</b> (DocumentEgreso). Súbelos solo aquí, no también en el Radar.</p>
+    <div class="cg-prog" id="prog" hidden><div class="cg-pt"><span id="progTx"></span><span id="progPc"></span></div><div class="cg-pb"><div id="progBar"></div></div></div>
   </section>
 
   <section class="chart full">
