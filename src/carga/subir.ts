@@ -16,6 +16,7 @@ export const NOMBRE_TIPO: Record<string, string> = {
   inconsistencias: 'Inconsistencias',
   pendientes: 'Preparaciones pendientes',
   egresos: 'Egresos (despacho)',
+  generados: 'Productos de pedidos',
 };
 
 /** Fecha y hora corta en hora de El Salvador: "10 nov, 9:42 a. m." */
@@ -49,6 +50,7 @@ export function resultadoCorto(c: CargaRes): string {
   }
   let t = '';
   if (c.tipo === 'pedidos' && r.pedidos != null) t = nf(r.pedidos) + ' pedidos · ' + nf(r.nuevos) + ' nuevos · ' + nf(r.cambios) + ' con cambios';
+  else if (c.tipo === 'generados' && r.lineas != null) t = nf(r.lineas) + ' productos · ' + nf(r.pedidos) + ' pedidos';
   else if (c.tipo === 'egresos' && r.egresos != null) t = nf(r.egresos) + ' documentos · ' + nf(r.con_lpn) + ' con LPN';
   else if (c.tipo === 'productividad' && r.ordenes != null) {
     const d = (r.dias || {}) as Record<string, number>;
