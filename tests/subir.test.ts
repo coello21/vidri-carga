@@ -35,3 +35,7 @@ describe('resultadoCorto', () => {
     expect(resultadoCorto({ tipo: null, estado: 'pendiente', mensaje: null })).toBe('En cola');
   });
 });
+
+import { resultadoCorto as rc2 } from '../src/carga/subir';
+import { test as t2, expect as e2 } from 'vitest';
+t2('cancelado', () => { e2(rc2({ estado: 'cancelado', tipo: null, mensaje: null, resumen: null } as never)).toBe('Cancelado'); });

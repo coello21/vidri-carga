@@ -41,6 +41,7 @@ export function resultadoCorto(c: CargaRes): string {
   const m = c.mensaje || '', r = (c.resumen || {}) as Record<string, unknown>;
   if (c.estado === 'pendiente') return 'En cola';
   if (c.estado === 'procesando') return 'Procesando…';
+  if (c.estado === 'cancelado') return 'Cancelado';
   if (c.estado === 'error') {
     if (/statement timeout/i.test(m)) return 'No se pudo guardar: la base tardó demasiado';
     const x = m.split(' · ')[0];

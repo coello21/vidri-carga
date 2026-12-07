@@ -34,7 +34,9 @@ async function listar() {
   tb.innerHTML = filas.length ? filas.map((c) =>
     '<tr><td class="n">' + esc(cuandoTxt(c.subido)) + '</td><td class="ar" title="' + esc(c.archivo) + '">' + esc(c.archivo) + '</td>' +
     '<td>' + esc(c.tipo ? NOMBRE_TIPO[c.tipo] || c.tipo : '—') + '</td><td><span class="est ' + esc(c.estado) + '">' + esc(c.estado) + '</span></td>' +
-    '<td title="' + esc(c.mensaje || '') + '">' + esc(resultadoCorto(c)) + barraFila(c.estado) + '</td></tr>').join('')
+    '<td title="' + esc(c.mensaje || '') + '">' + esc(resultadoCorto(c)) +
+    (c.estado === 'pendiente' ? ' <button type="button" class="cg-cancel" data-id="' + c.id + '">Cancelar</button>' : '') +
+    barraFila(c.estado) + '</td></tr>').join('')
     : '<tr><td colspan="5" class="cg-vacio">Todavía no hay cargas.</td></tr>';
   avanceLote(filas);
   // mientras algo esté en proceso se revisa seguido; si no, cada medio minuto
@@ -56,12 +58,24 @@ function avanceLote(filas: Carga[]) {
   if (!act.length) { box.hidden = true; return; }
   const desde = Math.min(...act.map((c) => c.id));
   const lote = filas.filter((c) => c.id >= desde);
-  const hechos = lote.filter((c) => c.estado === 'listo' || c.estado === 'error').length;
+  const hechos = lote.filter((c) => c.estado === 'listo' || c.estado === 'error' || c.estado === 'cancelado').length;
   const pc = Math.round((hechos / lote.length) * 100);
   $('progPTx').textContent = 'Procesando: ' + hechos + ' de ' + lote.length + ' archivos listos';
   $('progPPc').textContent = pc + ' %';
   $('progPBar').style.width = pc + '%';
   box.hidden = false;
+}
+
+/** Cancela una carga que todavía está en cola (si el pipeline ya la tomó, no se puede). */
+async function cancelar(id: number, btn: HTMLButtonElement) {
+  if (!window.confirm('¿Cancelar esta carga? El archivo no se va a procesar.')) return;
+  btn.disabled = true;
+  const r = await sb.from('cargas_crudas').update({ estado: 'cancelado', mensaje: 'Cancelado desde la página de carga' })
+    .eq('id', id).eq('estado', 'pendiente').select('id');
+  if (r.error) aviso('err', 'No se pudo cancelar: ' + r.error.message, 12000);
+  else if (!r.data || !r.data.length) aviso('err', 'Ya no se puede cancelar: el archivo ya se empezó a procesar.', 10000);
+  else aviso('ok', 'Carga cancelada.', 5000);
+  listar();
 }
 
 async function subir(files: File[]) {
@@ -79,7 +93,7 @@ async function subir(files: File[]) {
       const hu = await huella(await f.arrayBuffer());
       if (vistas.has(hu)) { repetidos.push(f.name + ' (repetido en esta selección)'); continue; }
       vistas.add(hu);
-      const prev = await sb.from('cargas_crudas').select('subido').eq('huella', hu).order('id').limit(1);
+      const prev = await sb.from('cargas_crudas').select('subido').eq('huella', hu).neq('estado', 'cancelado').order('id').limit(1);
       if (prev.error) { aviso('err', f.name + ': no se pudo revisar si ya estaba (' + prev.error.message + ').', 20000); continue; }
       if (prev.data && prev.data.length) { repetidos.push(f.name + ' (ya se subió el ' + cuandoTxt((prev.data[0] as { subido: string }).subido) + ')'); continue; }
       aviso('ok', 'Subiendo ' + f.name + '…', 60000);
@@ -135,6 +149,10 @@ function eventos() {
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('sobre'); }));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('sobre'); }));
   drop.addEventListener('drop', (e) => subir([...((e as DragEvent).dataTransfer?.files || [])]));
+  $('tb').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cg-cancel');
+    if (b) void cancelar(Number(b.dataset.id), b);
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void listar(); });
   $('salir').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
 }

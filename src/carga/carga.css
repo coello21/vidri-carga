@@ -31,3 +31,6 @@
 .cg-fb-on div{width:35%;animation:cgMov 1.4s ease-in-out infinite}
 @keyframes cgMov{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 #progP{margin:0 0 12px}
+.est.cancelado{background:#F1F3F5;color:#8A8A8A;text-decoration:line-through}
+.cg-cancel{margin-left:8px;font-size:11px;padding:2px 8px;border:1px solid #B02A2A;color:#B02A2A;background:#fff;border-radius:4px;cursor:pointer}
+.cg-cancel:disabled{opacity:.5;cursor:default}
